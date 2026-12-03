@@ -42,7 +42,13 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/Scandium.app Payload/
-          /usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" -c "Print CFBundleShortVersionString" Payload/Scandium.app/Info.plist
+          PLIST=Payload/Scandium.app/Info.plist
+          plutil -p "$PLIST"
+          # Keys from our Info.plist must have survived the merge with Xcode's generated one.
+          for key in CFBundleShortVersionString CFBundleURLTypes UIBackgroundModes CFBundleIcons; do
+            /usr/libexec/PlistBuddy -c "Print $key" "$PLIST" > /dev/null || { echo "missing $key"; exit 1; }
+          done
+          ls Payload/Scandium.app | grep -c AppIcon
           zip -qry Scandium.ipa Payload
           ls -l Scandium.ipa
 
