@@ -33,6 +33,7 @@ struct ScandiumApp: App {
 
         SoundCloudAuthManager.shared.setAPI(apiInstance)
         AudioPlayerEngineWrapper.sharedEngine = playerInstance
+        PulseBroadcaster.shared.attach(playerInstance)
 
         configureAppearance()
     }
@@ -87,6 +88,10 @@ struct ScandiumApp: App {
             }
             .onChange(of: envColorScheme) { newScheme in
                 settings.systemColorScheme = newScheme
+            }
+            .onOpenURL { url in
+                // scandiumpulse://pair?... from the pulseSSS app's "link scandium" button
+                PulseBroadcaster.shared.pair(with: url)
             }
         }
     }

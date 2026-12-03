@@ -1,0 +1,33 @@
+# XcodeGen spec used by .github/workflows/build.yml (pulseSSS fork). Builds the same sources as xtool
+# with Xcode on GitHub's Macs, so no xtool or Linux Darwin SDK is needed. Unsigned .ipa for
+# AltStore / Sideloadly. The original xtool + build_ipa.sh route still works as before.
+name: Scandium
+options:
+  bundleIdPrefix: com.forbandelse
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_PREVIEWS: NO
+targets:
+  Scandium:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+      - path: Sources/Scandium
+        excludes: ["Resources/.gitkeep"]
+      # Icons go loose in the bundle root, as Info.plist's CFBundleIconFiles expects.
+      - path: assets
+        buildPhase: resources
+        excludes: ["screenshots/**"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.forbandelse.scandium
+        PRODUCT_NAME: Scandium
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Scandium
+        CODE_SIGNING_ALLOWED: NO

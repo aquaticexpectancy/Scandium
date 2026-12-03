@@ -6,6 +6,7 @@ import SwiftUI
 struct SettingsSheetView: View {
     @ObservedObject private var settings = AppSettings.shared
     @ObservedObject private var storage = StorageManager.shared
+    @ObservedObject private var pulse = PulseBroadcaster.shared
     @Environment(\.presentationMode) var presentationMode
 
     @State private var showClearAllCacheAlert: Bool = false
@@ -29,6 +30,7 @@ struct SettingsSheetView: View {
                         languageSection
                         audioQualitySection
                         playbackSection
+                        pulseSection
                         sleepTimerSection
                         storageSection
                         aboutSection
@@ -482,6 +484,54 @@ struct SettingsSheetView: View {
                 .toggleStyle(SwitchToggleStyle(tint: ScandiumTheme.spotifyGreen))
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
+            }
+            .background(ScandiumTheme.surfaceDark)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+    }
+
+    // MARK: - pulseSSS (now playing on your site)
+
+    private var pulseSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            sectionHeader(title: "pulseSSS")
+
+            VStack(spacing: 0) {
+                Toggle(isOn: $pulse.enabled) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(settings.loc("Chia sẻ bài đang phát", "Share What I'm Playing"))
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundColor(ScandiumTheme.textPrimary)
+                        Text(pulse.linked
+                             ? settings.loc("Gửi tới \(pulse.host)", "Shows on \(pulse.host) while you listen")
+                             : settings.loc("Chưa liên kết. Mở pulseSSS → admin → link scandium",
+                                            "Not linked. In pulseSSS: admin → link scandium"))
+                            .font(.system(size: 12))
+                            .foregroundColor(ScandiumTheme.subtext)
+                    }
+                }
+                .toggleStyle(SwitchToggleStyle(tint: ScandiumTheme.spotifyGreen))
+                .disabled(!pulse.linked)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+
+                if pulse.linked {
+                    HairlineDivider(leadingPadding: 16)
+                    HStack {
+                        Text(pulse.status.isEmpty ? settings.loc("Đã liên kết", "Linked") : pulse.status)
+                            .font(.system(size: 13))
+                            .foregroundColor(ScandiumTheme.subtext)
+                        Spacer()
+                        Button(settings.loc("Hủy liên kết", "Unlink")) {
+                            settings.triggerHaptic()
+                            pulse.unlink()
+                        }
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(.red)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                }
             }
             .background(ScandiumTheme.surfaceDark)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))

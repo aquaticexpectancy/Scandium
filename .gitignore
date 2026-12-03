@@ -8,3 +8,9 @@ xtool/
 *.ipa
 *.tar.gz
 .swiftpm/
+
+# XcodeGen / CI build output
+Scandium.xcodeproj/
+build/
+Payload/
+*.ipa
